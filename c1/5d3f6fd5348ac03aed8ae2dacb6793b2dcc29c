@@ -1,0 +1,185 @@
+README.md
+  s_1c813332797f82::t_146e28d2da85f9 1-45
+fonts/google/comic-neue/LICENSE.txt
+  s_1c813332797f82::t_7d6554974243f5 1-93
+fonts/google/pack.json
+  s_1c813332797f82::t_e20bea65ac2190 1-2509
+libs/jszip/LICENSE.markdown
+  s_1c813332797f82::t_46fea13735476f 1-651
+libs/jszip/jszip.min.js
+  s_1c813332797f82::t_01fd5cf94d3227 1-13
+libs/lucide/LICENSE
+  s_1c813332797f82::t_d600ec0e3a4c1c 1-43
+libs/lucide/icons.js
+  s_1c813332797f82::t_ac710e5b5d68d1 1-5
+libs/sweetalert2/LICENSE
+  s_1c813332797f82::t_0f87603b9d3cf3 1-22
+libs/sweetalert2/sweetalert2-css.js
+  s_1c813332797f82::t_0202cb159eba46 1-2
+libs/sweetalert2/sweetalert2.min.css
+  s_1c813332797f82::t_9c976602ce5c14 1
+libs/sweetalert2/sweetalert2.min.js
+  s_1c813332797f82::t_6bde1e017c8e5c 1-5
+memory-palace/ai.js
+  s_1c813332797f82::t_e7859b440fe329 1-367
+memory-palace/app.js
+  s_1c813332797f82::t_28ebca38b251ee 1-413
+memory-palace/art.js
+  s_1c813332797f82::t_c1e88f6bfc68b4 1-490
+memory-palace/build-tools.js
+  s_1c813332797f82::t_502d9f04a335a2 1-452
+memory-palace/build.js
+  s_1c813332797f82::t_69496cafff4d4d 1-1049
+memory-palace/diagrams.js
+  s_1c813332797f82::t_584d17ed340b22 1-230
+memory-palace/dom.js
+  s_1c813332797f82::t_6337e76e360186 1-149
+memory-palace/guide-content.js
+  s_1c813332797f82::t_609f7f771a60b7 1-703
+memory-palace/guide.js
+  s_1c813332797f82::t_a4cac251ae854d 1-138
+memory-palace/index.html
+  s_1c813332797f82::t_13b75a7ef2d57b 1-92
+memory-palace/library.js
+  s_1c813332797f82::t_063cd6254315e6 1-359
+memory-palace/map.js
+  s_1c813332797f82::t_1b9906a29affbd 1-216
+memory-palace/progress.js
+  s_1c813332797f82::t_813485c1a76547 1-580
+memory-palace/review.js
+  s_1c813332797f82::t_a74d9529596a13 1-592
+memory-palace/share.js
+  s_1c813332797f82::t_d4d475048baf1f 1-690
+memory-palace/styles.css
+  s_1c813332797f82::t_4df2218ed840f3 1-397
+memory-palace/video.js
+  s_1c813332797f82::t_b230adce90bc97 1-345
+memory-palace/walk.js
+  s_1c813332797f82::t_80e2c52c41cd6d 1-688
+presenter/js/icon-library-core.js
+  s_1c813332797f82::t_53d613e862ce46 1-67
+shared/attachment-text.js
+  s_1c813332797f82::t_9c4648c866c2eb 1-503
+shared/chat-resilience.js
+  s_1c813332797f82::t_26ae5f4408a107 1-190
+shared/default-snippets.js
+  s_1c813332797f82::t_ddbfd165fcc749 1-67
+shared/gif-encoder.js
+  s_1c813332797f82::t_e70855685ea0ae 1-301
+shared/image-gen.js
+  s_1c813332797f82::t_bdbe0e3fca8db8 1-298
+shared/leak-guard.js
+  s_1c813332797f82::t_fb0511a60d9285 1-1260
+shared/memory-palace-ai.js
+  s_1c813332797f82::t_4899550af7068f 1-699
+shared/memory-palace-art.js
+  s_1c813332797f82::t_89d1cd1a19a49b 1-242
+shared/memory-palace-coach.js
+  s_1c813332797f82::t_7b95ed64cc328e 1-497
+shared/memory-palace-core.js
+  s_1c813332797f82::t_e325efcdd9c73c 1-1089
+shared/memory-palace-data.js
+  s_1c813332797f82::t_0332129b1f7035 1-474
+shared/memory-palace-diagram.js
+  s_1c813332797f82::t_1603c71987be9f 1-1157
+shared/memory-palace-learn.js
+  s_1c813332797f82::t_1b89141b26bdc7 1-592
+shared/memory-palace-store.js
+  s_1c813332797f82::t_b15bc020f015f2 1-357
+shared/memory-palace-video.js
+  s_1c813332797f82::t_ea52919fc32223 1-673
+shared/mermaid-core.js
+  s_1c813332797f82::t_0ba97a18689689 1-515
+shared/scroll-quiet.js
+  s_1c813332797f82::t_33b990787f76db 1-68
+shared/sn-tab-proxy.js
+  s_1c813332797f82::t_2c29f954662b75 1-339
+shared/sne-ai.js
+  s_1c813332797f82::t_e061e34fe1699d 1-2304
+shared/sne-dialog.js
+  s_1c813332797f82::t_ad5c043dfac415 1-323
+shared/sne-fonts.js
+  s_1c813332797f82::t_7737fd9b3fd08d 1-182
+shared/sne-handoff.js
+  s_1c813332797f82::t_04ff3996ff957f 1-359
+shared/sne-ui.css
+  s_1c813332797f82::t_f9f46d9ff0b6e7 1-1078
+shared/sne-ui.js
+  s_1c813332797f82::t_cbf347a6f16822 1-702
+shared/tts-core.js
+  s_1c813332797f82::t_1c18b3a8463415 1-975
+shared/ui-font.js
+  s_1c813332797f82::t_035c1a8b960343 1-45
+shared/whiteboard-board-core.js
+  s_1c813332797f82::t_3b2007543d031e 1-750
+shared/whiteboard-core.js
+  s_1c813332797f82::t_a04acc6ad3c985 1-1362
+shared/whiteboard-hand-font-NOTICE.md
+  s_1c813332797f82::t_e587a1a30d1c5b 1-42
+shared/whiteboard-hand-font.js
+  s_1c813332797f82::t_ac8b6dc585d661 1-209
+shared/whiteboard-motion.js
+  s_1c813332797f82::t_1fa551be481f2f 1-621
+shared/writing-style.js
+  s_1c813332797f82::t_5b7546fe7db4ed 1-272
+web/ai.js
+  s_1c813332797f82::t_958eba29cbcb88 1-265
+web/tasks/leak-guard-tasks.js
+  s_1c813332797f82::t_4128318f391477 1-23
+web/tasks/memory-palace-tasks.js
+  s_1c813332797f82::t_a46040cc07f6e7 1-87
+web/tasks/task-families.js
+  s_1c813332797f82::t_844222c59612b6 1-261
+web/tasks/whiteboard-tasks.js
+  s_1c813332797f82::t_8424d4d16396eb 1-96
+whiteboard/ai.js
+  s_1c813332797f82::t_d45b94a7e5f358 1-1495
+whiteboard/app.js
+  s_1c813332797f82::t_2908ee490d37cf 1-2706
+whiteboard/board.js
+  s_1c813332797f82::t_9c1393d26153a6 1-556
+whiteboard/brand-kit.js
+  s_1c813332797f82::t_8ad2e616595e11 1-394
+whiteboard/editor-core.js
+  s_1c813332797f82::t_393c265cd44ae1 1-487
+whiteboard/engine.js
+  s_1c813332797f82::t_a83b7b06cb9dba 1-1848
+whiteboard/index.html
+  s_1c813332797f82::t_e81f84d4925138 1-297
+whiteboard/library.js
+  s_1c813332797f82::t_0ea0c8baa1650c 1-1819
+whiteboard/player-standalone.js
+  s_1c813332797f82::t_ecd3d0aeb4db2d 1-145
+whiteboard/scene-store.js
+  s_1c813332797f82::t_e401eee4d4e621 1-194
+whiteboard/script-view.js
+  s_1c813332797f82::t_f6c0455c48a49d 1-528
+whiteboard/sfx.js
+  s_1c813332797f82::t_d8291e78c356dd 1-158
+whiteboard/share-export.js
+  s_1c813332797f82::t_2e3d45d857d458 1-260
+whiteboard/starters.js
+  s_1c813332797f82::t_1bbb7806a11d3a 1-185
+whiteboard/styles.css
+  s_1c813332797f82::t_bb27e9d241ce17 1-384
+whiteboard/workflow.css
+  s_1c813332797f82::t_3a3ee33e32c23a 1-66
+whiteboard/workflow.js
+  s_1c813332797f82::t_183660c98f3432 1-363
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "c15d3f6fd5348ac03aed8ae2dacb6793b2dcc29c",
+  "prompts": {},
+  "sessions": {
+    "s_1c813332797f82": {
+      "agent_id": {
+        "tool": "github-copilot",
+        "id": "c238ed3f-ccfd-490b-8ddc-66ee4ac49c3a",
+        "model": "copilot/claude-sonnet-5.6"
+      },
+      "human_author": "Vishal Ingle <50449372+beingfluid@users.noreply.github.com>"
+    }
+  }
+}
