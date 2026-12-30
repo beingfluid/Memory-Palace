@@ -1,0 +1,28 @@
+/* The website only: no scrollbars (as in the extension), controls for pages the site doesn't have, the ✨ AI dialog. */
+* { scrollbar-width: none; }
+*::-webkit-scrollbar { display: none; }
+
+#pal-dg-open, #wb-exp-editor, #wb-exp-presenter, #wbw-exp-presenter,
+label:has(> input[name="wb-src"][value="record"]), label:has(> input[name="wb-src"][value="kb"]) { display: none !important; }
+
+dialog.mp-ai {
+  width: min(480px, calc(100vw - 32px));
+  max-height: calc(100vh - 32px);
+  overflow: auto;
+  padding: 20px;
+  border: 1px solid var(--sne-border, #ddd);
+  border-radius: var(--sne-radius-lg, 12px);
+  background: var(--sne-surface, #fff);
+  color: var(--sne-text, #222);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, .3);
+}
+dialog.mp-ai::backdrop { background: rgba(0, 0, 0, .45); }
+.mp-ai h2 { margin: 0 0 6px; font-size: 1.15rem; }
+.mp-ai-hint, .mp-ai-note { margin: 0 0 12px; color: var(--sne-text-subtle, #555); font-size: .85rem; }
+.mp-ai-note:empty { display: none; }
+.mp-ai-field { display: grid; gap: 4px; margin-bottom: 10px; font-size: .85rem; }
+.mp-ai-field[hidden] { display: none; }
+.mp-ai-field .sne-input { width: 100%; box-sizing: border-box; }
+.mp-ai-check { display: flex; gap: 8px; align-items: flex-start; margin-bottom: 12px; font-size: .85rem; }
+.mp-ai-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.mp-ai-space { flex: 1; }

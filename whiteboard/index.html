@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en" data-sne-ui="app">
+<head>
+    <meta charset="UTF-8">
+    <script src="../web/shim.js"></script>
+    <script src="../shared/scroll-quiet.js"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Everything is drawn and exported in this page; projects stay in this browser (IndexedDB sne-whiteboard).
+         Only ✨ steps and the optional voice-over send text to the user's own AI provider (through the service worker);
+         a ServiceNow record / knowledge article source is read with GET requests through the bound instance tab. -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https: http://localhost:* http://127.0.0.1:*; media-src 'self' blob: data:; frame-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+    <title>Whiteboard animation</title>
+    <link rel="icon" href="../icons/icon16.png">
+    <link rel="stylesheet" href="../shared/sne-ui.css">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="workflow.css">
+    <script src="../libs/sweetalert2/sweetalert2.min.js"></script>
+    <script src="../libs/sweetalert2/sweetalert2-css.js"></script>
+    <script src="../shared/sne-dialog.js"></script>
+    <script src="../shared/sne-ui.js"></script>
+    <script src="../shared/sne-fonts.js"></script>
+    <script src="../shared/ui-font.js"></script>
+    <link rel="stylesheet" href="../web/web.css">
+</head>
+<body class="sne-app">
+    <header class="wb-top" role="banner">
+        <img class="wb-logo" src="../icons/icon48.png" alt="">
+        <input id="wb-title" class="sne-input wb-title" type="text" aria-label="Project title" placeholder="Untitled whiteboard">
+        <div class="wb-group" role="group" aria-label="Project">
+            <button id="wb-proj-btn" class="sne-btn sne-btn--ghost sne-btn--sm" type="button" aria-haspopup="menu" title="New, open, duplicate, delete, import / export JSON">📁 Project ▾</button>
+            <button id="wb-undo" class="sne-btn sne-btn--ghost sne-btn--sm wb-icon-btn" type="button" title="Undo (Ctrl+Z)" aria-label="Undo">↶</button>
+            <button id="wb-redo" class="sne-btn sne-btn--ghost sne-btn--sm wb-icon-btn" type="button" title="Redo (Ctrl+Y)" aria-label="Redo">↷</button>
+        </div>
+        <div class="wb-group" role="group" aria-label="Add">
+            <button id="wb-add-btn" class="sne-btn sne-btn--secondary sne-btn--sm" type="button" aria-haspopup="menu" title="Add text, handwriting, an icon, a character, a prop, a callout, an arrow, a shape, a picture or a ✨ doodle">＋ Add ▾</button>
+            <button id="wb-templates-btn" class="sne-btn sne-btn--ghost sne-btn--sm" type="button" title="Scene templates (lists, steps, comparisons …)">🧩 Templates</button>
+        </div>
+        <div class="wb-group wb-transport" role="group" aria-label="Playback">
+            <button id="wb-play-start" class="sne-btn sne-btn--ghost sne-btn--sm wb-icon-btn" type="button" title="Play from the start (Home)" aria-label="Play from the start">⏮</button>
+            <button id="wb-play" class="sne-btn sne-btn--primary sne-btn--sm" type="button" title="Play / pause from here (Space)">▶ Play</button>
+            <span id="wb-time" class="wb-time" aria-live="off">0:00.0 / 0:00.0</span>
+            <label class="wb-mini-field" title="Playback and export speed"><span class="sne-visually-hidden">Speed</span>
+                <select id="wb-speed" class="sne-input wb-select-sm" aria-label="Speed"></select></label>
+        </div>
+        <div class="wb-group" role="group" aria-label="View">
+            <button id="wb-zoom-out" class="sne-btn sne-btn--ghost sne-btn--sm wb-icon-btn" type="button" title="Zoom out (Ctrl+−)" aria-label="Zoom out">−</button>
+            <button id="wb-zoom-val" class="sne-btn sne-btn--ghost sne-btn--sm wb-zoom-val" type="button" title="Zoom — click to fit the window">Fit</button>
+            <button id="wb-zoom-in" class="sne-btn sne-btn--ghost sne-btn--sm wb-icon-btn" type="button" title="Zoom in (Ctrl+=)" aria-label="Zoom in">＋</button>
+            <button id="wb-preview" class="sne-btn sne-btn--ghost sne-btn--sm wb-icon-btn" type="button" title="Full-screen preview from the start (Esc to leave)" aria-label="Full-screen preview">⛶</button>
+        </div>
+        <div class="wb-group wb-group--end" role="group" aria-label="AI and export">
+            <button id="wb-make-btn" class="sne-btn sne-btn--primary sne-btn--sm" type="button" title="✨ Make a whole video from a topic, pasted text, a file, a ServiceNow record or a knowledge article">✨ Make a video</button>
+            <button id="wb-script-btn" class="sne-btn sne-btn--secondary sne-btn--sm" type="button" title="📝 The whole video as one script: edit the narration, see the length per scene against the target, ✨ make it shorter / punchier / simpler, change the tone, translate, fix the story arc">📝 Script</button>
+            <button id="wb-ai-btn" class="sne-btn sne-btn--secondary sne-btn--sm" type="button" aria-haspopup="menu" title="✨ Sync visuals to the narration, make it more visual, improve or translate the narration, fix the layout">✨ AI ▾</button>
+            <button id="wb-export-btn" class="sne-btn sne-btn--secondary sne-btn--sm" type="button" title="Video (WebM / MP4), GIF, PNG frames, captions (SRT / VTT), JSON, Video editor, Presenter">⬇ Export</button>
+            <button id="wb-theme" class="sne-btn sne-btn--ghost sne-btn--sm wb-icon-btn" type="button" title="Theme: system / light / dark" aria-label="Theme">🌓</button>
+        </div>
+        <span id="wb-status" class="wb-status" role="status" aria-live="polite"></span>
+    </header>
+
+    <main class="wb-main">
+        <aside class="wb-left" aria-label="Scenes, library, templates and board">
+            <div class="sne-tabs wb-tabs" role="tablist" aria-label="Left panel">
+                <button id="wb-ltab-scenes" class="sne-tab" role="tab" type="button" data-ltab="scenes" aria-selected="true" aria-controls="wb-lpane-scenes">Scenes <span id="wb-scene-count" class="sne-badge"></span></button>
+                <button id="wb-ltab-library" class="sne-tab" role="tab" type="button" data-ltab="library" aria-selected="false" aria-controls="wb-lpane-library">Library</button>
+                <button id="wb-ltab-templates" class="sne-tab" role="tab" type="button" data-ltab="templates" aria-selected="false" aria-controls="wb-lpane-templates">Templates</button>
+                <button id="wb-ltab-board" class="sne-tab" role="tab" type="button" data-ltab="board" aria-selected="false" aria-controls="wb-lpane-board" title="Sticky notes, frames, connectors, frameworks, dot votes and ✨ AI">🗂 Board</button>
+            </div>
+            <section id="wb-lpane-scenes" class="wb-lpane" role="tabpanel" aria-labelledby="wb-ltab-scenes">
+                <ol id="wb-scene-list" class="wb-scene-list" aria-label="Scene list (drag to reorder)"></ol>
+                <div class="wb-scene-actions">
+                    <button id="wb-scene-add" class="sne-btn sne-btn--secondary sne-btn--sm" type="button" title="Add an empty scene after the selected one">＋ Scene</button>
+                    <button id="wb-scene-dup" class="sne-btn sne-btn--ghost sne-btn--sm" type="button" title="Duplicate the selected scene">⧉ Copy</button>
+                    <button id="wb-scene-del" class="sne-btn sne-btn--ghost sne-btn--sm" type="button" title="Delete the selected scene" aria-label="Delete the selected scene">🗑️</button>
+                </div>
+            </section>
+            <section id="wb-lpane-library" class="wb-lpane" role="tabpanel" aria-labelledby="wb-ltab-library" hidden>
+                <input id="wb-lib-q" class="sne-input" type="search" placeholder="Search characters, props, callouts, arrows, icons" aria-label="Search the library">
+                <div id="wb-lib-kinds" class="wb-chips" role="radiogroup" aria-label="Kind"></div>
+                <div id="wb-lib-grid" class="wb-lib-grid" aria-label="Library items — click to add, or drag onto the board"></div>
+                <button id="wb-lib-more" class="sne-btn sne-btn--ghost sne-btn--sm" type="button" hidden>Show more</button>
+            </section>
+            <section id="wb-lpane-templates" class="wb-lpane" role="tabpanel" aria-labelledby="wb-ltab-templates" hidden>
+                <div id="wb-tpl-cats" class="wb-chips" role="radiogroup" aria-label="Template category"></div>
+                <div id="wb-tpl-grid" class="wb-tpl-grid" aria-label="Templates"></div>
+            </section>
+            <section id="wb-lpane-board" class="wb-lpane wb-lpane-board" role="tabpanel" aria-labelledby="wb-ltab-board" hidden></section>
+        </aside>
+
+        <section class="wb-center" aria-label="Board">
+            <div id="wb-stage-wrap" class="wb-stage-wrap">
+                <div id="wb-stage-holder" class="wb-stage-holder">
+                    <div id="wb-stage" class="wb-stage" aria-label="Board"></div>
+                    <div id="wb-overlay" class="wb-overlay" tabindex="0" aria-label="Board editor — click to select, Shift+click to add to the selection, drag to move, double-click a text to edit it, right-click for more"></div>
+                </div>
+                <div id="wb-stage-msg" class="wb-stage-msg" hidden></div>
+                <div id="wb-sel-bar" class="wb-sel-bar" role="toolbar" aria-label="Selection" hidden></div>
+            </div>
+            <div id="wb-toasts" class="wb-toasts" aria-live="polite"></div>
+            <div id="wb-split" class="wb-split" role="separator" aria-orientation="horizontal" aria-label="Resize the timeline" tabindex="0" title="Drag to resize the timeline"></div>
+            <div id="wb-timeline" class="wb-timeline" aria-label="Timeline">
+                <div class="wb-tl-bar">
+                    <span class="wb-tl-title">Timeline</span>
+                    <button id="wb-tl-zoom-out" class="sne-btn sne-btn--ghost sne-btn--sm wb-icon-btn" type="button" title="Zoom the timeline out (Ctrl+wheel)" aria-label="Zoom the timeline out">−</button>
+                    <button id="wb-tl-fit" class="sne-btn sne-btn--ghost sne-btn--sm" type="button" title="Fit the whole video">Fit</button>
+                    <button id="wb-tl-zoom-in" class="sne-btn sne-btn--ghost sne-btn--sm wb-icon-btn" type="button" title="Zoom the timeline in (Ctrl+wheel)" aria-label="Zoom the timeline in">＋</button>
+                    <button id="wb-tl-scene" class="sne-btn sne-btn--ghost sne-btn--sm" type="button" title="Zoom to the selected scene">Scene</button>
+                    <label class="wb-check wb-tl-snap"><input id="wb-tl-snap" type="checkbox" checked> Snap to words and bars</label>
+                    <span class="wb-hint wb-tl-hint">Drag a bar onto a word to start it when that word is spoken · right edge = draw time · double-click = automatic</span>
+                </div>
+                <div id="wb-tl-scroll" class="wb-tl-scroll">
+                    <div id="wb-tl-inner" class="wb-tl-inner"></div>
+                </div>
+                <img id="wb-tl-peek" class="wb-tl-peek" alt="" hidden>
+            </div>
+        </section>
+
+        <aside class="wb-inspector" aria-label="Inspector">
+            <div class="sne-tabs wb-tabs" role="tablist" aria-label="Inspector">
+                <button id="wb-tab-scene" class="sne-tab" role="tab" type="button" data-tab="scene" aria-selected="true">Scene</button>
+                <button id="wb-tab-element" class="sne-tab" role="tab" type="button" data-tab="element" aria-selected="false">Element</button>
+                <button id="wb-tab-project" class="sne-tab" role="tab" type="button" data-tab="project" aria-selected="false">Project</button>
+            </div>
+            <div id="wb-panel" class="wb-panel" role="tabpanel"></div>
+        </aside>
+    </main>
+
+    <dialog id="wb-make-dlg" class="wb-dialog wb-dialog--wide" aria-labelledby="wb-make-title">
+        <div class="wb-form">
+            <div class="wb-dialog-head">
+                <h2 id="wb-make-title" class="wb-dialog-title">✨ Make a video</h2>
+                <ol class="wb-steps" aria-label="Steps"><li id="wb-step-1" class="is-on">1 · Source &amp; goal</li><li id="wb-step-2">2 · Storyboard</li><li id="wb-step-3">3 · Create</li></ol>
+            </div>
+            <div id="wb-make-step1" class="wb-form">
+                <div class="wb-seg" role="radiogroup" aria-label="Source">
+                    <label><input type="radio" name="wb-src" value="topic" checked> 💡 Topic</label>
+                    <label><input type="radio" name="wb-src" value="text"> 📋 Pasted text</label>
+                    <label><input type="radio" name="wb-src" value="file"> 📄 A file</label>
+                    <label><input type="radio" name="wb-src" value="record"> 🧾 ServiceNow record</label>
+                    <label><input type="radio" name="wb-src" value="kb"> 📚 Knowledge article</label>
+                </div>
+                <label class="wb-field" id="wb-make-text-row"><span id="wb-make-text-label">What is the video about?</span>
+                    <textarea id="wb-make-text" class="sne-input" rows="5" placeholder="e.g. How an incident moves from New to Resolved"></textarea></label>
+                <label class="wb-field" id="wb-make-file-row" hidden><span>File (.txt, .md, .docx, .pdf, .pptx …)</span>
+                    <input id="wb-make-file" type="file" accept=".txt,.md,.markdown,.docx,.pdf,.pptx,.xlsx,.html,.htm,.csv,.json"></label>
+                <div id="wb-make-sn-row" class="wb-form" hidden>
+                    <label class="wb-field"><span>Instance tab</span><select id="wb-make-tab" class="sne-input"></select></label>
+                    <div class="wb-row">
+                        <label class="wb-field" id="wb-make-table-row"><span>Table</span><input id="wb-make-table" class="sne-input" type="text" value="incident" placeholder="incident, change_request, problem …"></label>
+                        <label class="wb-field"><span id="wb-make-rec-label">Number or sys_id</span><input id="wb-make-record" class="sne-input" type="text" placeholder="INC0010001"></label>
+                    </div>
+                    <p class="wb-hint">Read-only: one GET of the record (its fields, without password or secret fields) and its activity through your open instance tab.</p>
+                </div>
+                <div class="wb-row">
+                    <label class="wb-field"><span>Goal</span>
+                        <select id="wb-make-goal" class="sne-input">
+                            <option value="explain">Explain an idea</option><option value="train">Train / how-to</option><option value="pitch">Pitch</option>
+                            <option value="onboarding">Onboarding</option><option value="postmortem">Incident post-mortem</option><option value="release">Release notes</option><option value="process">Process walkthrough</option>
+                        </select></label>
+                    <label class="wb-field"><span>Audience</span><input id="wb-make-audience" class="sne-input" type="text" placeholder="e.g. new service desk agents"></label>
+                </div>
+                <div class="wb-row">
+                    <label class="wb-field"><span>Length</span>
+                        <select id="wb-make-length" class="sne-input"><option value="30">30 s</option><option value="60" selected>1 min</option><option value="120">2 min</option><option value="180">3 min</option><option value="300">5 min</option></select></label>
+                    <label class="wb-field"><span>Tone</span>
+                        <select id="wb-make-tone" class="sne-input"><option>friendly and clear</option><option>professional</option><option>playful</option><option>calm and reassuring</option><option>energetic</option></select></label>
+                    <label class="wb-field"><span>Language</span><input id="wb-make-lang" class="sne-input" type="text" value="English"></label>
+                </div>
+                <div class="wb-row">
+                    <label class="wb-field"><span>Style</span>
+                        <select id="wb-make-style" class="sne-input"><option value="hand">✏️ Hand-drawn marker</option><option value="chalk">🟩 Chalkboard</option><option value="clean">▫️ Clean</option></select></label>
+                    <label class="wb-check wb-field--check"><input id="wb-make-voice" type="checkbox"> 🔊 Voice-over</label>
+                    <label class="wb-check wb-field--check"><input id="wb-make-replace" type="checkbox"> Replace the open project</label>
+                </div>
+                <p class="wb-hint">The source goes to your AI provider. You see the storyboard first — edit, reorder or regenerate scenes — before anything is drawn.</p>
+            </div>
+            <div id="wb-make-step2" class="wb-form" hidden>
+                <p id="wb-sb-head" class="wb-hint"></p>
+                <ol id="wb-sb-list" class="wb-sb-list" aria-label="Storyboard scenes"></ol>
+            </div>
+            <p id="wb-make-err" class="wb-err" role="alert" hidden></p>
+            <div class="wb-dialog-actions">
+                <button id="wb-make-cancel" class="sne-btn sne-btn--ghost" type="button">Cancel</button>
+                <button id="wb-make-back" class="sne-btn sne-btn--ghost" type="button" hidden>← Back</button>
+                <button id="wb-make-go" class="sne-btn sne-btn--primary" type="button">✨ Write the storyboard</button>
+            </div>
+        </div>
+    </dialog>
+
+    <dialog id="wb-export-dlg" class="wb-dialog" aria-labelledby="wb-export-title">
+        <div class="wb-form">
+            <h2 id="wb-export-title" class="wb-dialog-title">⬇ Export</h2>
+            <div id="wb-exp-formats" class="wb-formats" role="radiogroup" aria-label="Format"></div>
+            <div id="wb-exp-video-opts" class="wb-form">
+                <div class="wb-row">
+                    <label class="wb-field"><span>Resolution</span><select id="wb-exp-res" class="sne-input"></select></label>
+                    <label class="wb-field"><span>Frames / s</span><select id="wb-exp-fps" class="sne-input"><option>24</option><option selected>30</option><option>60</option></select></label>
+                    <label class="wb-field"><span>Quality</span><select id="wb-exp-quality" class="sne-input"><option value="4000000">Smaller file</option><option value="8000000" selected>Standard</option><option value="16000000">High</option></select></label>
+                </div>
+                <label class="wb-check" id="wb-exp-cap-row"><input id="wb-exp-captions" type="checkbox"> Burn the captions into the video</label>
+            </div>
+            <p id="wb-exp-note" class="wb-hint"></p>
+            <div class="wb-row wb-send">
+                <button id="wb-exp-editor" class="sne-btn sne-btn--ghost sne-btn--sm" type="button" title="Record the video and open it in the Video editor">🎬 Send to the Video editor</button>
+                <button id="wb-exp-presenter" class="sne-btn sne-btn--ghost sne-btn--sm" type="button" title="One slide per scene with the narration as notes">🖥 Send to Presenter</button>
+            </div>
+            <div class="wb-dialog-actions">
+                <button id="wb-exp-cancel" class="sne-btn sne-btn--ghost" type="button">Cancel</button>
+                <button id="wb-exp-go" class="sne-btn sne-btn--primary" type="button">⬇ Export</button>
+            </div>
+        </div>
+    </dialog>
+
+    <dialog id="wb-open-dlg" class="wb-dialog" aria-labelledby="wb-open-title">
+        <form method="dialog" class="wb-form">
+            <h2 id="wb-open-title" class="wb-dialog-title">📂 Open a project</h2>
+            <input id="wb-open-filter" class="sne-input" type="search" placeholder="Filter by title" aria-label="Filter projects">
+            <ul id="wb-open-list" class="wb-open-list"></ul>
+            <div class="wb-dialog-actions"><button value="cancel" class="sne-btn sne-btn--ghost" type="submit">Close</button></div>
+        </form>
+    </dialog>
+
+    <dialog id="wb-icon-dlg" class="wb-dialog wb-dialog--wide" aria-labelledby="wb-icon-title">
+        <form method="dialog" class="wb-form">
+            <h2 id="wb-icon-title" class="wb-dialog-title">Pick an icon</h2>
+            <input id="wb-icon-q" class="sne-input" type="search" placeholder="Search icons (e.g. user, cloud, lock)" aria-label="Search icons">
+            <div id="wb-icon-grid" class="wb-icon-grid" role="listbox" aria-label="Icons"></div>
+            <div class="wb-dialog-actions"><button value="cancel" class="sne-btn sne-btn--ghost" type="submit">Cancel</button></div>
+        </form>
+    </dialog>
+
+    <dialog id="wb-review-dlg" class="wb-dialog" aria-labelledby="wb-review-title">
+        <form method="dialog" class="wb-form">
+            <h2 id="wb-review-title" class="wb-dialog-title">Review the change</h2>
+            <img id="wb-review-img" class="wb-review-img" alt="Preview of the changed scene" hidden>
+            <ul id="wb-review-list" class="wb-review-list"></ul>
+            <div class="wb-dialog-actions">
+                <button value="cancel" class="sne-btn sne-btn--ghost" type="submit">Cancel</button>
+                <button value="apply" class="sne-btn sne-btn--primary" type="submit">✓ Apply</button>
+            </div>
+        </form>
+    </dialog>
+
+    <dialog id="wb-progress-dlg" class="wb-dialog" aria-labelledby="wb-progress-title">
+        <div class="wb-form">
+            <h2 id="wb-progress-title" class="wb-dialog-title">Working…</h2>
+            <p id="wb-progress-text" class="wb-hint" aria-live="polite"></p>
+            <progress id="wb-progress-bar" class="wb-progress" max="1" value="0"></progress>
+            <p id="wb-progress-eta" class="wb-hint"></p>
+            <div class="wb-dialog-actions"><button id="wb-progress-stop" class="sne-btn sne-btn--secondary" type="button">⏹ Stop</button></div>
+        </div>
+    </dialog>
+
+    <textarea id="wb-inline" class="wb-inline" aria-label="Edit the text — Enter to finish, Shift+Enter for a new line, Esc to cancel" hidden></textarea>
+    <input id="wb-file-image" type="file" accept="image/png,image/jpeg,image/gif,image/webp" hidden>
+    <input id="wb-file-json" type="file" accept=".json,application/json" hidden>
+    <input id="wb-file-music" type="file" accept="audio/*" hidden>
+
+    <script src="../shared/leak-guard.js"></script>
+    <script src="../shared/chat-resilience.js"></script>
+    <script src="../shared/default-snippets.js"></script>
+    <script src="../shared/sne-ai.js"></script>
+    <script src="../shared/sne-handoff.js"></script>
+    <script src="../shared/sn-tab-proxy.js"></script>
+    <script src="../shared/tts-core.js"></script>
+    <script src="../libs/jszip/jszip.min.js"></script>
+    <script src="../shared/attachment-text.js"></script>
+    <script src="../libs/lucide/icons.js"></script>
+    <script src="../presenter/js/icon-library-core.js"></script>
+    <script src="../shared/image-gen.js"></script>
+    <script src="../shared/gif-encoder.js"></script>
+    <script src="../shared/whiteboard-hand-font.js"></script>
+    <script src="../shared/whiteboard-motion.js"></script>
+    <script src="../shared/whiteboard-core.js"></script>
+    <script src="../shared/whiteboard-board-core.js"></script>
+    <script src="library.js"></script>
+    <script src="sfx.js"></script>
+    <script src="engine.js"></script>
+    <script src="editor-core.js"></script>
+    <script src="ai.js"></script>
+    <!-- workflow & sharing: examples, brand kits, My scenes, HTML player / LMS / animated Presenter export, quick preview -->
+    <script src="starters.js"></script>
+    <script src="brand-kit.js"></script>
+    <script src="scene-store.js"></script>
+    <script src="share-export.js"></script>
+    <script src="workflow.js"></script>
+    <script src="app.js"></script>
+    <script src="board.js"></script>
+    <script src="script-view.js"></script>
+    <script src="../shared/writing-style.js"></script>
+    <script src="../web/tasks/task-families.js"></script>
+    <script src="../web/tasks/memory-palace-tasks.js"></script>
+    <script src="../web/tasks/whiteboard-tasks.js"></script>
+    <script src="../web/tasks/leak-guard-tasks.js"></script>
+    <script src="../web/ai.js"></script>
+</body>
+</html>

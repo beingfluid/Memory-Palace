@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en" data-sne-ui="app">
+<head>
+    <meta charset="UTF-8">
+    <script src="../web/shim.js"></script>
+    <script src="../shared/scroll-quiet.js"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Palaces, pictures and progress are stored in this browser only (IndexedDB sne-memory-palace). Only the ✨ steps send text
+         to the user's own AI provider (through the service worker, Leak Guard applies). No remote scripts, styles, images or fonts. -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https: http://localhost:* http://127.0.0.1:*; media-src 'self' blob: data:; worker-src 'self' blob:; frame-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+    <title>Memory palace</title>
+    <link rel="icon" href="../icons/icon16.png">
+    <link rel="stylesheet" href="../shared/sne-ui.css">
+    <link rel="stylesheet" href="styles.css">
+    <script src="../libs/sweetalert2/sweetalert2.min.js"></script>
+    <script src="../libs/sweetalert2/sweetalert2-css.js"></script>
+    <script src="../shared/sne-dialog.js"></script>
+    <script src="../shared/sne-ui.js"></script>
+    <script src="../shared/sne-fonts.js"></script>
+    <script src="../shared/ui-font.js"></script>
+    <link rel="stylesheet" href="../web/web.css">
+</head>
+<body class="sne-app">
+    <header class="pal-top" role="banner">
+        <img class="pal-logo" src="../icons/icon48.png" alt="">
+        <span class="pal-brand">Memory palace</span>
+        <span id="pal-current" class="pal-current" hidden></span>
+        <span id="pal-saved" class="pal-saved" role="status" aria-live="polite"></span>
+        <span class="pal-spacer"></span>
+        <button id="pal-help" class="sne-btn sne-btn--ghost sne-btn--sm pal-icon-btn" type="button" title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts">?</button>
+        <button id="pal-theme" class="sne-btn sne-btn--ghost sne-btn--sm pal-icon-btn" type="button" title="Page theme: system / light / dark" aria-label="Page theme">🌓</button>
+    </header>
+    <nav class="pal-nav" aria-label="Memory palace">
+        <div id="pal-tabs" class="sne-tabs" role="tablist" aria-label="Views">
+            <button class="sne-tab" role="tab" type="button" data-view="library" id="pal-tab-library" aria-selected="true">📚 Library</button>
+            <button class="sne-tab" role="tab" type="button" data-view="build" id="pal-tab-build" aria-selected="false">🏗 Build</button>
+            <button class="sne-tab" role="tab" type="button" data-view="walk" id="pal-tab-walk" aria-selected="false">🚶 Walk</button>
+            <button class="sne-tab" role="tab" type="button" data-view="review" id="pal-tab-review" aria-selected="false">🧠 Review <span id="pal-due" class="pal-due" hidden></span></button>
+            <button class="sne-tab" role="tab" type="button" data-view="progress" id="pal-tab-progress" aria-selected="false">📈 Progress</button>
+            <button class="sne-tab" role="tab" type="button" data-view="share" id="pal-tab-share" aria-selected="false">⇅ Share</button>
+            <button class="sne-tab" role="tab" type="button" data-view="guide" id="pal-tab-guide" aria-selected="false">❓ Guide</button>
+        </div>
+    </nav>
+    <div id="pal-banner" class="pal-banner" role="status" hidden></div>
+    <main id="pal-main" class="pal-main" tabindex="-1"></main>
+    <div id="pal-drop" class="pal-drop" hidden>Drop a palace file (.palace.json, Markdown, CSV) to import it</div>
+    <input id="pal-file" class="sne-visually-hidden" type="file" multiple accept=".json,.md,.markdown,.txt,.csv,.tsv" aria-label="Import a file">
+
+    <!-- core (pure) -->
+    <script src="../shared/memory-palace-data.js"></script>
+    <script src="../shared/memory-palace-core.js"></script>
+    <script src="../shared/memory-palace-learn.js"></script>
+    <script src="../shared/memory-palace-coach.js"></script>
+    <script src="../shared/memory-palace-store.js"></script>
+    <script src="../shared/memory-palace-ai.js"></script>
+    <script src="../shared/memory-palace-art.js"></script>
+    <!-- shared libraries -->
+    <script src="../shared/leak-guard.js"></script>
+    <script src="../shared/chat-resilience.js"></script>
+    <script src="../shared/default-snippets.js"></script>
+    <script src="../shared/sne-ai.js"></script>
+    <script src="../shared/image-gen.js"></script>
+    <script src="../shared/tts-core.js"></script>
+    <script src="../shared/sne-handoff.js"></script>
+    <script src="../shared/mermaid-core.js"></script>
+    <script src="../shared/memory-palace-diagram.js"></script>
+    <script src="../shared/memory-palace-video.js"></script>
+    <!-- page -->
+    <script src="dom.js"></script>
+    <script src="art.js"></script>
+    <script src="map.js"></script>
+    <script src="library.js"></script>
+    <script src="build-tools.js"></script>
+    <script src="build.js"></script>
+    <script src="walk.js"></script>
+    <script src="review.js"></script>
+    <script src="progress.js"></script>
+    <script src="share.js"></script>
+    <script src="diagrams.js"></script>
+    <script src="video.js"></script>
+    <script src="ai.js"></script>
+    <script src="guide-content.js"></script>
+    <script src="guide.js"></script>
+    <script src="app.js"></script>
+    <script src="../shared/writing-style.js"></script>
+    <script src="../web/tasks/task-families.js"></script>
+    <script src="../web/tasks/memory-palace-tasks.js"></script>
+    <script src="../web/tasks/whiteboard-tasks.js"></script>
+    <script src="../web/tasks/leak-guard-tasks.js"></script>
+    <script src="../web/ai.js"></script>
+</body>
+</html>

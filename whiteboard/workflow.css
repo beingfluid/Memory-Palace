@@ -1,0 +1,66 @@
+/* ✏️ Whiteboard — workflow & sharing (workflow.js, brand-kit.js, scene-store.js): start screen, examples, My scenes,
+   brand kits, quick-preview buttons, mini preview, autosave chip. UI kit tokens only (pink #e20074 via --sne-accent). */
+
+/* ── buttons in the transport group ── */
+.wb-transport .sne-btn.is-on { background: var(--sne-accent); border-color: var(--sne-accent); color: var(--sne-on-accent, #ffffff); }
+.wbw-kbd { font: 600 10.5px/1 var(--sne-font-mono, Consolas, monospace); color: var(--sne-text-muted); border: 1px solid var(--sne-border); border-radius: 5px; padding: 4px 5px; margin-left: 2px; cursor: help; }
+
+/* ── autosave chip ── */
+.wbw-save { font-size: var(--sne-fs-sm, 12px); padding: 2px 8px; border-radius: 999px; border: 1px solid var(--sne-border); color: var(--sne-text-muted); white-space: nowrap; }
+.wbw-save:empty { display: none; }
+.wb-status.wbw-quiet { display: none; }
+.wbw-save.is-saved { color: var(--sne-success-text, #15803d); border-color: currentColor; }
+.wbw-save.is-dirty { color: var(--sne-accent-text, #b0005a); border-color: currentColor; }
+.wbw-save.is-err { color: var(--sne-danger-text, #b91c1c); border-color: currentColor; }
+
+/* ── start screen ── */
+.wbw-start { width: min(1040px, 96vw); }
+.wbw-h { margin: 6px 0 2px; font-size: 14px; }
+.wbw-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+.wbw-card { display: flex; flex-direction: column; gap: 6px; text-align: left; border: 1px solid var(--sne-border); background: var(--sne-surface-2); border-radius: 10px; padding: 8px; color: var(--sne-text); cursor: pointer; font: inherit; }
+.wbw-card:hover, .wbw-card:focus-within { border-color: var(--sne-accent); }
+.wbw-card.is-on { border-color: var(--sne-accent); box-shadow: 0 0 0 1px var(--sne-accent) inset; }
+.wbw-card--recent { cursor: default; }
+.wbw-card-open { display: flex; flex-direction: column; gap: 6px; border: 0; background: transparent; padding: 0; text-align: left; color: inherit; font: inherit; cursor: pointer; }
+.wbw-card-img { width: 100%; aspect-ratio: 16 / 9; object-fit: contain; background: #ffffff; border-radius: 6px; border: 1px solid var(--sne-border); }
+.wbw-card-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.wbw-card-body strong { font-size: 13px; overflow-wrap: anywhere; }
+.wbw-card-body small { color: var(--sne-text-muted); font-size: 11.5px; line-height: 1.35; }
+.wbw-card-actions { display: flex; gap: 2px; justify-content: flex-end; }
+.wbw-grow { flex: 1 1 auto; }
+
+/* ── ⭐ My scenes (Templates tab) ── */
+.wbw-myscenes { display: flex; flex-direction: column; gap: 6px; padding-bottom: 8px; border-bottom: 1px solid var(--sne-border); }
+.wbw-ms-head { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.wbw-ms-head strong { white-space: nowrap; }
+.wbw-ms-head strong { font-size: 12.5px; }
+.wbw-ms-grid { display: flex; flex-direction: column; gap: 6px; }
+.wbw-ms { border: 1px solid var(--sne-border); border-radius: 8px; background: var(--sne-surface-2); padding: 6px; display: flex; flex-direction: column; gap: 3px; }
+.wbw-ms:hover { border-color: var(--sne-accent); }
+.wbw-ms img { width: 100%; aspect-ratio: 16 / 9; object-fit: contain; background: #ffffff; border-radius: 5px; cursor: pointer; border: 1px solid var(--sne-border); }
+.wbw-ms-title { font-weight: 600; font-size: 12.5px; overflow-wrap: anywhere; }
+.wbw-ms-tags { font-size: 11px; color: var(--sne-accent-text, #b0005a); overflow-wrap: anywhere; }
+
+/* ── 🎨 brand kits ── */
+.wbw-kit { display: flex; align-items: center; gap: 8px; }
+.wbw-kit .sne-input { flex: 1 1 auto; min-width: 0; }
+.wbw-kit-logo { width: 44px; height: 44px; object-fit: contain; border-radius: 6px; border: 1px solid var(--sne-border); background: #ffffff; flex: 0 0 auto; }
+.wbw-kit-logo--none { display: inline-flex; align-items: center; justify-content: center; font-size: 20px; }
+.wbw-swatches { display: inline-flex; gap: 2px; flex: 0 0 auto; }
+.wbw-swatches i { width: 12px; height: 22px; border-radius: 3px; border: 1px solid var(--sne-border); }
+.wbw-logo-row { display: flex; gap: 12px; align-items: flex-start; }
+.wbw-logo-prev { width: 120px; height: 90px; object-fit: contain; background: #ffffff; border: 1px dashed var(--sne-border); border-radius: 8px; flex: 0 0 auto; }
+.wbw-colors { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.wbw-color { display: inline-flex; align-items: center; gap: 1px; }
+.wbw-x { border: 0; background: transparent; color: var(--sne-text-muted); cursor: pointer; font-size: 11px; padding: 2px; }
+.wbw-x:hover { color: var(--sne-danger-text, #b91c1c); }
+.wbw-inline { display: inline-flex; gap: 6px; align-items: center; }
+
+/* ── 🪟 mini preview ── */
+.wb-center { position: relative; }
+.wbw-mini { position: absolute; right: 12px; top: 12px; width: 280px; z-index: 6; background: var(--sne-surface); border: 1px solid var(--sne-border); border-radius: 10px; box-shadow: var(--sne-shadow-md); overflow: hidden; }
+.wbw-mini-bar { cursor: move; touch-action: none; display: flex; align-items: center; justify-content: space-between; gap: 4px; padding: 2px 4px 2px 8px; font-size: 11.5px; color: var(--sne-text-muted); border-bottom: 1px solid var(--sne-border); }
+.wbw-mini-stage { line-height: 0; background: #ffffff; }
+.wbw-mini-stage svg { width: 100%; height: auto; display: block; }
+
+@media (forced-colors: active) { .wb-transport .sne-btn.is-on { forced-color-adjust: none; } }
