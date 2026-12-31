@@ -1,0 +1,23 @@
+web/ai.js
+  s_1c813332797f82::t_bc99d56b3ea704 34-35
+  s_1c813332797f82::t_ed45b54873c279 36-37
+  s_1c813332797f82::t_74075cdd34e123 2-3,76,86-87,125,192,194,224-225,238,251
+README.md
+  s_1c813332797f82::t_d75fd85abdc82a 14,26,34
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "4b9705f3a130ee069b954c7581f646230bf365a6",
+  "prompts": {},
+  "sessions": {
+    "s_1c813332797f82": {
+      "agent_id": {
+        "tool": "github-copilot",
+        "id": "c238ed3f-ccfd-490b-8ddc-66ee4ac49c3a",
+        "model": "copilot/claude-sonnet-5.6"
+      },
+      "human_author": "Vishal Ingle <50449372+beingfluid@users.noreply.github.com>"
+    }
+  }
+}
