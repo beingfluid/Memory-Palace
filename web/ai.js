@@ -1,12 +1,11 @@
 /**
- * ✨ AI for the website: the visitor's own API key or GitHub token, sent from this browser straight to the chosen provider.
- * The prompts are the task packs in web/tasks/. Adds the "🔑 AI key" button to the page header. Loaded last.
+ * ✨ AI for the website: the visitor's own API key, sent from this browser straight to the chosen provider. The prompts are
+ * the task packs in web/tasks/. Adds the "🔑 AI key" button to the page header. Loaded last.
  */
 (function () {
   'use strict';
   var SETTINGS = 'mp:web-ai', KEY = 'mp:web-ai-key';
   var PROVIDERS = {
-    copilot: { label: 'GitHub Copilot', base: 'https://api.githubcopilot.com' },
     openai: { label: 'OpenAI', base: 'https://api.openai.com/v1' },
     anthropic: { label: 'Anthropic (Claude)', base: 'https://api.anthropic.com/v1' },
     gemini: { label: 'Google Gemini', base: 'https://generativelanguage.googleapis.com/v1beta/openai' },
@@ -14,9 +13,6 @@
     custom: { label: 'Other OpenAI-compatible server', base: '' }
   };
   var SETUP = 'Set up AI first: press 🔑 AI key at the top right.';
-  var COPILOT_MODEL = 'gpt-4.1';
-  var HINT = 'Use your own API key. It goes from this browser straight to the provider you pick, and the provider bills you. Nothing passes through this website.';
-  var COPILOT_HINT = 'Uses your own Copilot plan. Create a fine-grained token with only the account permission "Copilot Requests" and no repository access (classic tokens do not work). It goes from this browser straight to GitHub.';
 
   // ── tasks ──
   var PACK = {
@@ -35,9 +31,10 @@
   function load() {
     var s = {};
     try { s = JSON.parse(stored(localStorage, SETTINGS) || '{}'); } catch (e) { s = {}; }
-    var provider = PROVIDERS[s.provider] ? s.provider : 'copilot';
-    var model = s.model || (provider === 'copilot' ? COPILOT_MODEL : '');
-    return { provider: provider, model: model, baseUrl: s.baseUrl || '', remember: !!s.remember,
+    // a saved GitHub token from the removed Copilot option must never reach another provider
+    if (s.provider === 'copilot') { s = {}; save({ provider: 'openai', model: '', baseUrl: '', key: '' }); }
+    var provider = PROVIDERS[s.provider] ? s.provider : 'openai';
+    return { provider: provider, model: s.model || '', baseUrl: s.baseUrl || '', remember: !!s.remember,
       key: stored(sessionStorage, KEY) || stored(localStorage, KEY) };
   }
   function save(s) {
@@ -76,34 +73,18 @@
         if (!r.ok) {
           var err = data && data.error;
           var msg = (err && (err.message || err)) || (Array.isArray(data) && data[0] && data[0].error && data[0].error.message) || body || r.statusText;
-          throw new Error('The AI provider said ' + r.status + ': ' + String(msg).trim());
+          throw new Error('The AI provider said ' + r.status + ': ' + String(msg));
         }
         return data || {};
       });
     }, function () { throw new Error('Could not reach the AI provider (network, or the server does not allow calls from a web page).'); });
   }
 
-  function explain(s, e) {
-    if (s.provider !== 'copilot') { return e; }
-    if (/requested model is not supported|model_not_supported/i.test(e.message)) {
-      return new Error('Copilot does not offer this model to a website. Try gpt-4.1 or gpt-4o.');
-    }
-    if (/ said 40[13]:/.test(e.message)) {
-      return new Error(e.message + ' — check the token has the "Copilot Requests" permission and your account has Copilot.');
-    }
-    return e;
-  }
-
   function listModels(s) {
     var url = baseOf(s) + '/models' + (s.provider === 'anthropic' ? '?limit=1000' : '');
     return request(url, { headers: headers(s) }).then(function (d) {
-      var list = d.data || [];
-      // Copilot models that name their endpoints refuse calls from a website
-      if (s.provider === 'copilot') {
-        list = list.filter(function (m) { return !(m.supported_endpoints || []).length && (!m.capabilities || m.capabilities.type === 'chat'); });
-      }
-      return list.map(function (m) { return String(m.id || '').replace(/^models\//, ''); }).filter(Boolean).sort();
-    }, function (e) { throw explain(s, e); });
+      return (d.data || []).map(function (m) { return String(m.id || '').replace(/^models\//, ''); }).filter(Boolean).sort();
+    });
   }
 
   // ── one call ──
@@ -141,8 +122,7 @@
       return send(Math.max(tokens || 0, 8192), true);
     }
     return request(baseOf(s) + '/chat/completions', { method: 'POST', headers: headers(s), body: JSON.stringify({ model: s.model, messages: messages }) })
-      .then(function (d) { return textOf(d.choices && d.choices[0] && d.choices[0].message && d.choices[0].message.content); },
-        function (e) { throw explain(s, e); });
+      .then(function (d) { return textOf(d.choices && d.choices[0] && d.choices[0].message && d.choices[0].message.content); });
   }
 
   function history(list) {
@@ -197,16 +177,6 @@
     var models = el('datalist', { id: 'mp-ai-models' });
     var remember = el('input', { type: 'checkbox' });
     var baseRow = field('Server address', base);
-    var keyRow = field('API key', key);
-    var hint = el('p', { class: 'mp-ai-hint' });
-    var tokenLink = el('p', { class: 'mp-ai-hint' }, [el('a', { href: 'https://github.com/settings/personal-access-tokens/new', target: '_blank', rel: 'noopener noreferrer', text: 'Create a GitHub token ↗' })]);
-    function show() {
-      var copilot = provider.value === 'copilot';
-      baseRow.hidden = provider.value !== 'custom';
-      keyRow.firstChild.textContent = copilot ? 'GitHub token' : 'API key';
-      hint.textContent = copilot ? COPILOT_HINT : HINT;
-      tokenLink.hidden = !copilot;
-    }
     note = el('p', { class: 'mp-ai-note', role: 'status' });
     var loadBtn = button('Load models', 'ghost'), testBtn = button('Test', 'ghost'), saveBtn = button('Save', 'primary');
     var forgetBtn = button('Forget key', 'ghost'), closeBtn = button('Close', 'ghost');
@@ -219,9 +189,9 @@
       promise.catch(function (e) { note.textContent = e.message; }).then(function () { button.disabled = false; });
     }
     provider.addEventListener('change', function () {
-      show();
+      baseRow.hidden = provider.value !== 'custom';
       models.textContent = '';
-      model.value = provider.value === 'copilot' ? COPILOT_MODEL : '';
+      model.value = '';
       key.value = '';
       note.textContent = '';
     });
@@ -251,8 +221,8 @@
 
     dialog = el('dialog', { class: 'mp-ai', 'aria-label': 'AI settings' }, [
       el('h2', { text: '✨ AI settings' }),
-      hint,
-      field('Provider', provider), baseRow, keyRow, tokenLink, field('Model', model), models,
+      el('p', { class: 'mp-ai-hint', text: 'Use your own API key. It goes from this browser straight to the provider you pick, and the provider bills you. Nothing passes through this website.' }),
+      field('Provider', provider), baseRow, field('API key', key), field('Model', model), models,
       el('label', { class: 'mp-ai-check' }, [remember, el('span', { text: 'Remember the key on this device. Leave off on a shared computer: without it the key is forgotten when the tab closes.' })]),
       note,
       el('div', { class: 'mp-ai-actions' }, [loadBtn, testBtn, forgetBtn, el('span', { class: 'mp-ai-space' }), closeBtn, saveBtn])
@@ -265,7 +235,7 @@
       key.value = s.key;
       model.value = s.model;
       remember.checked = s.remember;
-      show();
+      baseRow.hidden = s.provider !== 'custom';
     };
     document.body.appendChild(dialog);
   }
@@ -278,7 +248,7 @@
 
   var header = document.querySelector('.pal-top, .wb-top');
   if (header) {
-    var open = el('button', { type: 'button', id: 'mp-ai-btn', class: 'sne-btn sne-btn--ghost sne-btn--sm', title: 'AI settings (GitHub Copilot or your own API key)', text: '🔑 AI key' });
+    var open = el('button', { type: 'button', id: 'mp-ai-btn', class: 'sne-btn sne-btn--ghost sne-btn--sm', title: 'AI settings (your own API key)', text: '🔑 AI key' });
     open.addEventListener('click', function () { openDialog(''); });
     header.insertBefore(open, document.getElementById('pal-help'));
   }
